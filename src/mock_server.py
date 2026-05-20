@@ -60,11 +60,14 @@ class SCPIServer:
 
     SCPI_PORT = 5025   # Standard SCPI raw socket port
 
-    def __init__(self, host: str = "127.0.0.1", port: int = SCPI_PORT):
+    def __init__(self, host: str = "127.0.0.1", port: int = SCPI_PORT, shared_state: dict = None):
         self.host = host
         self.port = port
-        self.state = dict(DEFAULT_STATE)
-        self.state["errors"] = []
+        if shared_state is not None:
+            self.state = shared_state
+        else:
+            self.state = dict(DEFAULT_STATE)
+            self.state["errors"] = []
         self._running = False
         self._server_socket = None
 
@@ -140,7 +143,8 @@ class SCPIServer:
             return "GENERIC INSTRUMENTS,SG-1000-SIM,SN00000001,1.0.0"
 
         if cmd == "*RST":
-            self.state = dict(DEFAULT_STATE)
+            self.state.clear()
+            self.state.update(DEFAULT_STATE)
             self.state["errors"] = []
             return None
 

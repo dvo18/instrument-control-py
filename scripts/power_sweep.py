@@ -28,7 +28,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from src.instruments import SignalGenerator, SpectrumAnalyzer
-from src.mock_server import SCPIServer
+from src.mock_server import SCPIServer, DEFAULT_STATE
 
 logging.basicConfig(
     level=logging.INFO,
@@ -174,8 +174,11 @@ def print_summary(results: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    sg_server = SCPIServer(port=5025)
-    sa_server = SCPIServer(port=5026)
+    shared_state = dict(DEFAULT_STATE)
+    shared_state["errors"] = []
+
+    sg_server = SCPIServer(port=5025, shared_state=shared_state)
+    sa_server = SCPIServer(port=5026, shared_state=shared_state)
     sg_server.start()
     sa_server.start()
     time.sleep(0.2)
